@@ -24,7 +24,7 @@ html,body{background:#101418;color:#f2f0ea}
 </head>
 <body>
 <form id="gate" hidden><img src="icon-180.png" alt=""><h1>سبين 360</h1>
-<input id="pass" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" placeholder="الباسورد" aria-label="الباسورد" dir="ltr">
+<input id="pass" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" autocapitalize="off" autocorrect="off" placeholder="الباسورد (4 أرقام)" aria-label="الباسورد" dir="ltr">
 <button>دخول</button><p id="msg" role="alert"></p></form>
 <noscript>لازم تشغّل JavaScript.</noscript>
 <script type="module">
@@ -44,7 +44,7 @@ function start(app) {
 gate.onsubmit = async e => {
   e.preventDefault();
   if (!data) return location.reload();
-  const pass = document.getElementById('pass').value.trim();
+  const pass = document.getElementById('pass').value.trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
   if (!pass) return;
   msg.textContent = 'ثانية واحدة...';
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
