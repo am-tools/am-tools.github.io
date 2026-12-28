@@ -29,7 +29,7 @@ html,body{background:#101418;color:#f2f0ea}
 <noscript>لازم تشغّل JavaScript.</noscript>
 <script type="module">
 // The app itself is stored encrypted (AES-256-GCM); the password is the only way to get the key.
-const KEY = 'spin360.key', b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt()), gate = document.getElementById('gate'), msg = document.getElementById('msg');
+const KEY = 'amtools.key', b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt()), gate = document.getElementById('gate'), msg = document.getElementById('msg');
 const store = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { return null; } };
 let data;
 async function open(bits) {
