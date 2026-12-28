@@ -53,12 +53,12 @@ gate.onsubmit = async e => {
   catch { msg.textContent = 'الباسورد غلط'; }
 };
 try {
-  data = await (await fetch('app.json')).json();
+  data = await (await fetch('app.json', { cache: 'no-cache' })).json();
   const saved = store(KEY);
   if (!saved) throw 0;
   start(await open(b64(saved)));
 } catch { gate.hidden = false; if (!data) msg.textContent = 'مفيش نت. افتح الصفحة تاني لما النت يرجع.'; }
-navigator.serviceWorker?.register('sw.js').catch(() => { });
+navigator.serviceWorker?.register('sw.js', { updateViaCache: 'none' }).catch(() => { });
 </script>
 </body>
 </html>
