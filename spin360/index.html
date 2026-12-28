@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>سبين 360</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#101418">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="سبين 360">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<script type="importmap">{"imports":{"mediabunny":"./lib/mediabunny.min.mjs"}}</script>
+<style>
+html,body{background:#101418;color:#f2f0ea}
+#gate{min-height:90vh;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;font:16px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}
+#gate img{width:96px;border-radius:22px}#gate h1{margin:0;font-size:28px}
+#gate input,#gate button{width:min(78vw,300px);min-height:52px;border-radius:14px;font:inherit;font-size:18px;text-align:center;box-sizing:border-box}
+#gate input{background:#1a2027;border:1.5px solid #2c353f;color:inherit}#gate button{background:#ff7a45;border:0;color:#1c0d05;font-weight:700}
+#msg{min-height:24px;margin:0;color:#ffb199}
+</style>
+</head>
+<body>
+<form id="gate" hidden><img src="icon-180.png" alt=""><h1>سبين 360</h1>
+<input id="pass" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" placeholder="الباسورد" aria-label="الباسورد" dir="ltr">
+<button>دخول</button><p id="msg" role="alert"></p></form>
+<noscript>لازم تشغّل JavaScript.</noscript>
+<script type="module">
+// The app itself is stored encrypted (AES-256-GCM); the password is the only way to get the key.
+const KEY = 'spin360.key', b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt()), gate = document.getElementById('gate'), msg = document.getElementById('msg');
+const store = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { return null; } };
+let data;
+async function open(bits) {
+  const key = await crypto.subtle.importKey('raw', bits, 'AES-GCM', false, ['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(data.iv) }, key, b64(data.box))));
+}
+function start(app) {
+  const st = document.createElement('style'); st.textContent = app.css; document.head.append(st);
+  document.body.innerHTML = app.html;
+  const s = document.createElement('script'); s.type = 'module'; s.textContent = app.js; document.body.append(s);
+}
+gate.onsubmit = async e => {
+  e.preventDefault();
+  if (!data) return location.reload();
+  const pass = document.getElementById('pass').value.trim();
+  if (!pass) return;
+  msg.textContent = 'ثانية واحدة...';
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(data.salt), iterations: data.n }, base, 256));
+  try { const app = await open(bits); store(KEY, btoa(String.fromCharCode(...bits))); start(app); }
+  catch { msg.textContent = 'الباسورد غلط'; }
+};
+try {
+  data = await (await fetch('app.json')).json();
+  const saved = store(KEY);
+  if (!saved) throw 0;
+  start(await open(b64(saved)));
+} catch { gate.hidden = false; if (!data) msg.textContent = 'مفيش نت. افتح الصفحة تاني لما النت يرجع.'; }
+navigator.serviceWorker?.register('sw.js').catch(() => { });
+</script>
+</body>
+</html>

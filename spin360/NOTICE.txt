@@ -1,0 +1,2 @@
+lib/ contains Mediabunny and @mediabunny/aac-encoder 1.66.8 (MPL-2.0, https://github.com/Vanilagy/mediabunny).
+The AAC encoder includes a WebAssembly build of FFmpeg (LGPL-2.1+, https://ffmpeg.org).
